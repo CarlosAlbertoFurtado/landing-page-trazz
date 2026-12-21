@@ -15,6 +15,7 @@ export default function Login() {
     setLoading(true);
     try {
       const data = await AuthService.login(form);
+      sessionStorage.removeItem('trazz_app_intro_seen');
       sessionStorage.setItem('user_nome', data.user.name);
       sessionStorage.setItem('user_tipo', data.user.isDriver ? 'motorista' : 'cliente');
       navigate('/dashboard');

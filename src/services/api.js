@@ -30,6 +30,7 @@ function clearStoredSession() {
   sessionStorage.removeItem('user_nome');
   sessionStorage.removeItem('user_tipo');
   sessionStorage.removeItem('user_id');
+  sessionStorage.removeItem('trazz_app_intro_seen');
   localStorage.removeItem('trazz_freights');
   localStorage.removeItem('trazz_last_update');
   localStorage.removeItem('trazz_wallet');
