@@ -9,6 +9,7 @@ import {
   Lock,
   MapPin,
   Moon,
+  Play,
   Repeat,
   ShieldCheck,
   Star,
@@ -16,6 +17,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { AuthService } from '../services/api';
+import TrazzIntroAnimation from '../components/TrazzIntroAnimation';
 
 const PHONE_STEPS = [
   { id: 0, label: '1. Foto & IA' },
@@ -27,6 +29,7 @@ const PHONE_STEPS = [
 export default function Home() {
   const navigate = useNavigate();
   const isLoggedIn = AuthService.isLoggedIn();
+  const [showIntro, setShowIntro] = useState(true);
   const [phoneStep, setPhoneStep] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
 
@@ -44,21 +47,23 @@ export default function Home() {
   };
 
   return (
-    <div
-      className="min-h-screen bg-[#F8FAFC] text-slate-900 overflow-x-hidden"
-      style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}
-    >
+    <>
+      {showIntro && <TrazzIntroAnimation onFinish={() => setShowIntro(false)} />}
+      <div
+        className="min-h-screen bg-[#F8FAFC] text-slate-900 overflow-x-hidden"
+        style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}
+      >
       {/* === 1. HERO COM SMARTPHONE 3D DO APP FUNCIONANDO === */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-16 sm:pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Lado Esquerdo: Mensagem humana e direta */}
           <div className="lg:col-span-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 bg-blue-50 text-[#1877F2] px-4 py-1.5 rounded-full text-xs font-bold mb-6">
+            <div className="inline-flex items-center gap-2 bg-blue-50 text-[#1877F2] px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold mb-5">
               <span className="w-2 h-2 rounded-full bg-[#1877F2] animate-pulse" />
               O primeiro app de fretes com IA + Leilão ao vivo 24h
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight leading-[1.08] text-slate-950 mb-6">
+            <h1 className="text-[2rem] sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight leading-[1.08] text-slate-950 mb-5">
               Mostre o que vai levar.{' '}
               <span className="text-[#1877F2]">Motoristas disputam</span> quem faz mais barato.
             </h1>
@@ -125,7 +130,7 @@ export default function Home() {
               {/* Sombra projetada realista no chão */}
               <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[260px] h-10 bg-slate-900/25 blur-2xl rounded-full pointer-events-none" />
 
-              <div className="phone-3d relative w-[300px] sm:w-[320px] h-[610px] rounded-[46px] bg-gradient-to-b from-slate-800 via-slate-950 to-slate-900 p-[11px] shadow-[24px_30px_60px_rgba(15,23,42,0.35),-2px_-2px_10px_rgba(255,255,255,0.8)] border border-slate-700/80">
+              <div className="phone-3d relative w-[275px] sm:w-[320px] h-[570px] sm:h-[610px] rounded-[42px] sm:rounded-[46px] bg-gradient-to-b from-slate-800 via-slate-950 to-slate-900 p-[10px] sm:p-[11px] shadow-[20px_25px_50px_rgba(15,23,42,0.32),-2px_-2px_10px_rgba(255,255,255,0.8)] border border-slate-700/80">
                 {/* Botões laterais físicos */}
                 <div className="absolute -left-[3px] top-28 w-[3px] h-10 bg-slate-700 rounded-l" />
                 <div className="absolute -left-[3px] top-42 w-[3px] h-12 bg-slate-700 rounded-l" />
@@ -494,7 +499,14 @@ export default function Home() {
             <div>
               <strong className="text-slate-900">TRAZZ</strong> — Plataforma tecnológica de intermediação de fretes e entregas 24h.
             </div>
-            <div className="flex flex-wrap gap-5 font-semibold">
+            <div className="flex flex-wrap gap-5 font-semibold items-center">
+              <button
+                type="button"
+                onClick={() => setShowIntro(true)}
+                className="inline-flex items-center gap-1 text-[#1877F2] hover:underline"
+              >
+                <Play size={12} /> Ver animação
+              </button>
               <Link to="/termos" className="hover:text-slate-900">Termos</Link>
               <Link to="/privacidade" className="hover:text-slate-900">Privacidade</Link>
               <Link to="/reembolso" className="hover:text-slate-900">Reembolso</Link>
@@ -503,6 +515,7 @@ export default function Home() {
           </div>
         </div>
       </footer>
-    </div>
+      </div>
+    </>
   );
 }
