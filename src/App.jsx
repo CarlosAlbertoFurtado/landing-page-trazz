@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ToastProvider } from './components/Toast';
 import Navbar from './components/Navbar';
@@ -6,6 +6,7 @@ import PrivateRoute from './components/PrivateRoute';
 import { initNotifications } from './utils/notifications';
 import BottomNav from './components/BottomNav';
 import SupportChat from './components/SupportChat';
+import TrazzIntroAnimation from './components/TrazzIntroAnimation';
 
 const Home = lazy(() => import('./pages/Home'));
 const Cadastro = lazy(() => import('./pages/Cadastro'));
@@ -35,6 +36,22 @@ const Bazar = lazy(() => import('./pages/Bazar'));
 
 // Inicializa notifica��es push ao carregar o app
 initNotifications();
+
+function DashboardWithIntro() {
+  const [showIntro, setShowIntro] = useState(() => !sessionStorage.getItem('trazz_app_intro_seen'));
+
+  const handleFinishIntro = () => {
+    sessionStorage.setItem('trazz_app_intro_seen', '1');
+    setShowIntro(false);
+  };
+
+  return (
+    <>
+      {showIntro && <TrazzIntroAnimation onFinish={handleFinishIntro} />}
+      <Dashboard />
+    </>
+  );
+}
 
 function AppLoadingFallback() {
   return (
@@ -67,7 +84,7 @@ export default function App() {
               <Route path="/bazar" element={<Bazar />} />
 
               {/* === ROTAS PROTEGIDAS (requer autenticacao) === */}
-              <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
+              <Route path="/dashboard" element={<PrivateRoute><DashboardWithIntro /></PrivateRoute>} />
               <Route path="/publicar" element={<PrivateRoute><PublicarFrete /></PrivateRoute>} />
               <Route path="/rastrear" element={<PrivateRoute><AcompanharEntrega /></PrivateRoute>} />
               <Route path="/rastrear/:id" element={<PrivateRoute><AcompanharEntrega /></PrivateRoute>} />

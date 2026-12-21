@@ -4,12 +4,9 @@ import {
   ArrowRight,
   Camera,
   Check,
-  Clock,
   Gavel,
-  Lock,
   MapPin,
   Moon,
-  Play,
   Repeat,
   ShieldCheck,
   Star,
@@ -17,7 +14,6 @@ import {
   Wallet,
 } from 'lucide-react';
 import { AuthService } from '../services/api';
-import TrazzIntroAnimation from '../components/TrazzIntroAnimation';
 
 const PHONE_STEPS = [
   { id: 0, label: '1. Foto & IA' },
@@ -29,7 +25,6 @@ const PHONE_STEPS = [
 export default function Home() {
   const navigate = useNavigate();
   const isLoggedIn = AuthService.isLoggedIn();
-  const [showIntro, setShowIntro] = useState(true);
   const [phoneStep, setPhoneStep] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
 
@@ -47,12 +42,10 @@ export default function Home() {
   };
 
   return (
-    <>
-      {showIntro && <TrazzIntroAnimation onFinish={() => setShowIntro(false)} />}
-      <div
-        className="min-h-screen bg-[#F8FAFC] text-slate-900 overflow-x-hidden"
-        style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}
-      >
+    <div
+      className="min-h-screen bg-[#F8FAFC] text-slate-900 overflow-x-hidden"
+      style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}
+    >
       {/* === 1. HERO COM SMARTPHONE 3D DO APP FUNCIONANDO === */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-16 sm:pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
@@ -361,23 +354,16 @@ export default function Home() {
           </div>
 
           <div className="bg-slate-950 rounded-3xl p-6 sm:p-10 text-white grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-            {/* Cliente Satisfeito (Ilustração SVG autoral) */}
-            <div className="md:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center gap-4">
-              <svg viewBox="0 0 64 64" className="w-16 h-16 shrink-0">
-                <circle cx="32" cy="32" r="30" fill="#1E3A8A" />
-                <circle cx="32" cy="25" r="10" fill="#FDE68A" />
-                <path d="M16 54c2-10 10-14 16-14s14 4 16 14" fill="#3B82F6" />
-                <path d="M27 26c2 3 8 3 10 0" stroke="#0F172A" strokeWidth="2" strokeLinecap="round" fill="none" />
-                <circle cx="28" cy="22" r="1.5" fill="#0F172A" />
-                <circle cx="36" cy="22" r="1.5" fill="#0F172A" />
-                <circle cx="50" cy="14" r="9" fill="#10B981" />
-                <path d="M46 14l3 3 5-5" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              </svg>
+            {/* Cliente Satisfeito (UI limpa) */}
+            <div className="md:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#1877F2]/20 border border-[#1877F2]/40 text-[#3B82F6] flex items-center justify-center shrink-0 font-extrabold text-sm">
+                5.0★
+              </div>
               <div>
                 <div className="text-xs font-bold text-blue-400 uppercase">Cliente</div>
-                <div className="text-base font-extrabold mt-0.5">&ldquo;Chegou perfeito!&rdquo;</div>
-                <p className="text-xs text-slate-400 mt-1">
-                  Escolheu o menor lance, acompanhou no mapa e só liberou o Pix com o PIN.
+                <div className="text-base font-extrabold mt-0.5">Entrega no prazo e preço menor</div>
+                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                  Escolheu o melhor lance em minutos, acompanhou pelo mapa e só liberou o Pix com o PIN.
                 </p>
               </div>
             </div>
@@ -398,24 +384,16 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Motorista Satisfeito (Ilustração SVG autoral) */}
-            <div className="md:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center gap-4">
-              <svg viewBox="0 0 64 64" className="w-16 h-16 shrink-0">
-                <circle cx="32" cy="32" r="30" fill="#7C2D12" />
-                <circle cx="32" cy="26" r="10" fill="#FDBA74" />
-                <path d="M21 21c2-7 20-7 22 0" fill="#F97316" />
-                <path d="M16 54c2-10 10-14 16-14s14 4 16 14" fill="#EA580C" />
-                <path d="M27 27c2 3 8 3 10 0" stroke="#0F172A" strokeWidth="2" strokeLinecap="round" fill="none" />
-                <circle cx="28" cy="23" r="1.5" fill="#0F172A" />
-                <circle cx="36" cy="23" r="1.5" fill="#0F172A" />
-                <circle cx="50" cy="14" r="9" fill="#10B981" />
-                <text x="50" y="18" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold">$</text>
-              </svg>
+            {/* Motorista Satisfeito (UI limpa) */}
+            <div className="md:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
+                <Wallet size={20} />
+              </div>
               <div>
                 <div className="text-xs font-bold text-[#F97316] uppercase">Motorista</div>
-                <div className="text-base font-extrabold mt-0.5">&ldquo;Pix caiu na hora!&rdquo;</div>
-                <p className="text-xs text-slate-400 mt-1">
-                  Só pegou o que coube no carro, não voltou vazio e sacou na hora.
+                <div className="text-base font-extrabold mt-0.5">Saldo liberado na hora via Pix</div>
+                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                  Só aceitou o que coube no veículo, aproveitou carga de volta e recebeu sem esperar dias.
                 </p>
               </div>
             </div>
@@ -500,13 +478,6 @@ export default function Home() {
               <strong className="text-slate-900">TRAZZ</strong> — Plataforma tecnológica de intermediação de fretes e entregas 24h.
             </div>
             <div className="flex flex-wrap gap-5 font-semibold items-center">
-              <button
-                type="button"
-                onClick={() => setShowIntro(true)}
-                className="inline-flex items-center gap-1 text-[#1877F2] hover:underline"
-              >
-                <Play size={12} /> Ver animação
-              </button>
               <Link to="/termos" className="hover:text-slate-900">Termos</Link>
               <Link to="/privacidade" className="hover:text-slate-900">Privacidade</Link>
               <Link to="/reembolso" className="hover:text-slate-900">Reembolso</Link>
@@ -515,7 +486,6 @@ export default function Home() {
           </div>
         </div>
       </footer>
-      </div>
-    </>
+    </div>
   );
 }
