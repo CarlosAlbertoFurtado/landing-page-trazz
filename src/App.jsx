@@ -37,6 +37,22 @@ const Bazar = lazy(() => import('./pages/Bazar'));
 // Inicializa notifica��es push ao carregar o app
 initNotifications();
 
+function DashboardWithIntro() {
+  const [showIntro, setShowIntro] = useState(() => !sessionStorage.getItem('trazz_app_intro_seen'));
+
+  const handleFinishIntro = () => {
+    sessionStorage.setItem('trazz_app_intro_seen', '1');
+    setShowIntro(false);
+  };
+
+  return (
+    <>
+      {showIntro && <TrazzIntroAnimation onFinish={handleFinishIntro} />}
+      <Dashboard />
+    </>
+  );
+}
+
 function AppLoadingFallback() {
   return (
     <div className="min-h-[50vh] flex items-center justify-center">
@@ -46,17 +62,9 @@ function AppLoadingFallback() {
 }
 
 export default function App() {
-  const [showIntro, setShowIntro] = useState(() => !sessionStorage.getItem('trazz_app_intro_seen'));
-
-  const handleFinishIntro = () => {
-    sessionStorage.setItem('trazz_app_intro_seen', '1');
-    setShowIntro(false);
-  };
-
   return (
     <BrowserRouter>
       <ToastProvider>
-        {showIntro && <TrazzIntroAnimation onFinish={handleFinishIntro} />}
         <div className="min-h-screen bg-[#f0f2f5] pb-16 sm:pb-0">
           <Navbar />
           <Suspense fallback={<AppLoadingFallback />}>
@@ -76,7 +84,7 @@ export default function App() {
               <Route path="/bazar" element={<Bazar />} />
 
               {/* === ROTAS PROTEGIDAS (requer autenticacao) === */}
-              <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
+              <Route path="/dashboard" element={<PrivateRoute><DashboardWithIntro /></PrivateRoute>} />
               <Route path="/publicar" element={<PrivateRoute><PublicarFrete /></PrivateRoute>} />
               <Route path="/rastrear" element={<PrivateRoute><AcompanharEntrega /></PrivateRoute>} />
               <Route path="/rastrear/:id" element={<PrivateRoute><AcompanharEntrega /></PrivateRoute>} />

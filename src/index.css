@@ -107,3 +107,54 @@ body {
 .trazz-van-track {
   animation: trazzDrive 7s ease-in-out infinite;
 }
+
+@keyframes trazzSplashLogo {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translateY(8px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes trazzSplashWord {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+    letter-spacing: 0.08em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: -0.03em;
+  }
+}
+
+@keyframes trazzSplashLine {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.trazz-splash-logo {
+  animation: trazzSplashLogo 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.trazz-splash-word {
+  opacity: 0;
+  animation: trazzSplashWord 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards;
+}
+
+.trazz-splash-line {
+  transform-origin: left center;
+  animation: trazzSplashLine 1.35s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
+}
