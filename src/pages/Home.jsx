@@ -55,18 +55,18 @@ export default function Home() {
           <div className="lg:col-span-6 text-center lg:text-left">
             <div className="inline-flex items-center gap-2 bg-blue-50 text-[#1877F2] px-4 py-1.5 rounded-full text-xs font-bold mb-6">
               <span className="w-2 h-2 rounded-full bg-[#1877F2] animate-pulse" />
-              Fretes, entregas e mudanças 24h
+              O primeiro app de fretes com IA + Leilão ao vivo 24h
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight leading-[1.08] text-slate-950 mb-6">
-              Tire uma foto do que precisa levar.{' '}
-              <span className="text-[#1877F2]">Motoristas disputam</span> para entregar.
+              Mostre o que vai levar.{' '}
+              <span className="text-[#1877F2]">Motoristas disputam</span> quem faz mais barato.
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
-              Chega de mandar áudio em 10 grupos tentando descobrir quanto custa um frete. A{' '}
-              <strong className="text-slate-900">IA do Trazz</strong> lê a sua carga, define o preço base e você
-              escolhe o melhor lance — com Pix protegido até a entrega com PIN.
+              De uma caixa às 3h da manhã até a mudança da casa inteira: basta uma foto ou vídeo. A{' '}
+              <strong className="text-slate-900">IA do Trazz</strong> monta tudo sozinha, motoristas dão lances em
+              tempo real e o dinheiro só é liberado quando a carga chega inteira.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 mb-8">
@@ -74,7 +74,7 @@ export default function Home() {
                 onClick={() => navigate(isLoggedIn ? '/publicar' : '/cadastro')}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#1877F2] hover:bg-blue-600 text-white font-bold px-7 py-4 rounded-2xl text-base transition-all shadow-lg shadow-blue-600/25 active:scale-[0.98]"
               >
-                {isLoggedIn ? 'Publicar frete agora' : 'Quero enviar algo'}
+                {isLoggedIn ? 'Publicar frete agora' : 'Quero enviar pagando menos'}
                 <ArrowRight size={18} />
               </button>
 
@@ -83,16 +83,19 @@ export default function Home() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-slate-950 hover:bg-slate-800 text-white font-bold px-7 py-4 rounded-2xl text-base transition-all active:scale-[0.98]"
               >
                 <Truck size={18} className="text-[#F97316]" />
-                {isLoggedIn ? 'Dar lances no mural' : 'Quero dirigir no Trazz'}
+                {isLoggedIn ? 'Dar lances no mural' : 'Quero lucrar dirigindo'}
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs sm:text-sm font-semibold text-slate-500">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs sm:text-sm font-semibold text-slate-600">
               <span className="flex items-center gap-1.5">
-                <Check size={16} className="text-emerald-600" /> Funciona 24h (inclusive madrugada)
+                <Check size={16} className="text-emerald-600" /> IA preenche pela foto/vídeo
               </span>
               <span className="flex items-center gap-1.5">
-                <Check size={16} className="text-emerald-600" /> De 1 caixa até mudança completa
+                <Check size={16} className="text-emerald-600" /> Carga dupla (sem volta vazia)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Check size={16} className="text-emerald-600" /> Pagamento seguro com PIN
               </span>
             </div>
           </div>
