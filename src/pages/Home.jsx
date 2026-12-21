@@ -1,605 +1,502 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Camera,
   Check,
   Clock,
+  Gavel,
   Lock,
   MapPin,
   Moon,
-  Navigation,
   Repeat,
   ShieldCheck,
   Star,
   Truck,
+  Wallet,
 } from 'lucide-react';
 import { AuthService } from '../services/api';
 
-const CALC_OPTIONS = [
-  {
-    id: 'caixa',
-    label: 'Caixa / Encomenda',
-    vehicle: 'Moto ou Carro Hatch',
-    dayBase: 48,
-    nightBase: 55,
-    avgBid: 42,
-    dualBonus: 34,
-    timeToMatch: '6 min',
-  },
-  {
-    id: 'movel',
-    label: 'Geladeira ou Sofá',
-    vehicle: 'Fiorino / Pickup',
-    dayBase: 145,
-    nightBase: 167,
-    avgBid: 119,
-    dualBonus: 85,
-    timeToMatch: '11 min',
-  },
-  {
-    id: 'mudanca',
-    label: 'Mudança Completa',
-    vehicle: 'VUC / Baú + 2 Ajudantes',
-    dayBase: 420,
-    nightBase: 483,
-    avgBid: 365,
-    dualBonus: 190,
-    timeToMatch: 'Agendada (20% sinal)',
-  },
+const PHONE_STEPS = [
+  { id: 0, label: '1. Foto & IA' },
+  { id: 1, label: '2. Leilão' },
+  { id: 2, label: '3. Em Rota' },
+  { id: 3, label: '4. Concluído' },
 ];
 
 export default function Home() {
   const navigate = useNavigate();
   const isLoggedIn = AuthService.isLoggedIn();
-  const [selectedBid, setSelectedBid] = useState(0);
-  const [calcId, setCalcId] = useState('movel');
-  const [isNight, setIsNight] = useState(false);
+  const [phoneStep, setPhoneStep] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(true);
 
-  const calc = CALC_OPTIONS.find((c) => c.id === calcId) || CALC_OPTIONS[1];
-  const baseValue = isNight ? calc.nightBase : calc.dayBase;
-  const bidValue = isNight ? Math.round(calc.avgBid * 1.15) : calc.avgBid;
+  useEffect(() => {
+    if (!autoPlay) return;
+    const timer = setInterval(() => {
+      setPhoneStep((prev) => (prev + 1) % 4);
+    }, 3600);
+    return () => clearInterval(timer);
+  }, [autoPlay]);
 
-  const heroBids = [
-    { name: 'Marcos V.', car: 'Fiorino Furgão', stars: '4.9', dist: '900m', price: 'R$ 119' },
-    { name: 'Rafael S.', car: 'Saveiro', stars: '4.8', dist: '1,8 km', price: 'R$ 128' },
-    { name: 'Thiago N.', car: 'Kangoo', stars: '5.0', dist: '2,5 km', price: 'R$ 136' },
-  ];
+  const handleSelectStep = (stepId) => {
+    setAutoPlay(false);
+    setPhoneStep(stepId);
+  };
 
   return (
-    <div className="min-h-screen bg-white text-slate-950 overflow-x-hidden">
-      {/* === 1. HERO CENTRALIZADO COM CENA DE MAPA E LEILÃO AO VIVO === */}
-      <section className="pt-10 sm:pt-16 pb-16 sm:pb-24 px-4 sm:px-6 max-w-6xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto">
-          <p
-            className="text-xs font-bold uppercase tracking-[0.2em] text-[#1877F2] mb-4"
-            style={{ fontFamily: "'JetBrains Mono', monospace" }}
-          >
-            Fretes, entregas e mudanças • 24 horas por dia
-          </p>
-
-          <h1
-            className="text-4xl sm:text-6xl font-bold tracking-[-0.035em] leading-[1.03] text-slate-950 mb-6"
-            style={{ fontFamily: "'Space Grotesk', 'Inter', sans-serif" }}
-          >
-            Seu frete não precisa de{' '}
-            <span className="underline decoration-[#F97316] decoration-4 underline-offset-4">
-              10 mensagens no WhatsApp.
-            </span>
-          </h1>
-
-          <p className="text-base sm:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto mb-9">
-            Mande uma foto ou vídeo do que vai levar. A IA do Trazz calcula o{' '}
-            <strong className="text-slate-950">Preço Base</strong> e motoristas da região disputam com lances na hora —
-            com Pix protegido até o código PIN da entrega.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-12">
-            <button
-              onClick={() => navigate(isLoggedIn ? '/publicar' : '/cadastro')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#1877F2] hover:bg-blue-600 text-white font-bold px-8 py-4 rounded-full text-base transition-all shadow-lg shadow-blue-600/20"
-            >
-              {isLoggedIn ? 'Publicar frete agora' : 'Publicar meu frete'}
-              <ArrowRight size={18} />
-            </button>
-
-            <button
-              onClick={() => navigate(isLoggedIn ? '/buscar' : '/cadastro')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-slate-950 hover:bg-slate-800 text-white font-bold px-8 py-4 rounded-full text-base transition-all"
-            >
-              <Truck size={18} className="text-[#F97316]" />
-              {isLoggedIn ? 'Ver fretes e dar lances' : 'Dirigir e dar lances'}
-            </button>
-          </div>
-        </div>
-
-        {/* VITRINE VISUAL: MAPA DE ROTA + LANCES SOBREPOSTOS */}
-        <div className="relative rounded-3xl border border-slate-200 bg-[#0B1220] text-white overflow-hidden shadow-2xl">
-          {/* Barra superior estilo app de mobilidade */}
-          <div className="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-[#070B14]">
-            <div className="flex items-center gap-2.5 text-xs font-semibold text-slate-300">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>IA identificou pela foto: Geladeira Duplex 420L (Fiorino • 11 km)</span>
+    <div
+      className="min-h-screen bg-[#F8FAFC] text-slate-900 overflow-x-hidden"
+      style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}
+    >
+      {/* === 1. HERO COM SMARTPHONE 3D DO APP FUNCIONANDO === */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-16 sm:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          {/* Lado Esquerdo: Mensagem humana e direta */}
+          <div className="lg:col-span-6 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 bg-blue-50 text-[#1877F2] px-4 py-1.5 rounded-full text-xs font-bold mb-6">
+              <span className="w-2 h-2 rounded-full bg-[#1877F2] animate-pulse" />
+              Fretes, entregas e mudanças 24h
             </div>
-            <div
-              className="text-xs font-bold text-slate-400"
-              style={{ fontFamily: "'JetBrains Mono', monospace" }}
-            >
-              PREÇO BASE: <span className="text-white">R$ 145,00</span>
-            </div>
-          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Mapa vetorial estilizado de rota */}
-            <div className="lg:col-span-7 relative min-h-[260px] sm:min-h-[340px] bg-[#0F172A] overflow-hidden flex items-center justify-center">
-              {/* Ruas estilizadas em SVG */}
-              <svg
-                viewBox="0 0 600 340"
-                className="absolute inset-0 w-full h-full opacity-35"
-                preserveAspectRatio="xMidYMid slice"
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight leading-[1.08] text-slate-950 mb-6">
+              Tire uma foto do que precisa levar.{' '}
+              <span className="text-[#1877F2]">Motoristas disputam</span> para entregar.
+            </h1>
+
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
+              Chega de mandar áudio em 10 grupos tentando descobrir quanto custa um frete. A{' '}
+              <strong className="text-slate-900">IA do Trazz</strong> lê a sua carga, define o preço base e você
+              escolhe o melhor lance — com Pix protegido até a entrega com PIN.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 mb-8">
+              <button
+                onClick={() => navigate(isLoggedIn ? '/publicar' : '/cadastro')}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#1877F2] hover:bg-blue-600 text-white font-bold px-7 py-4 rounded-2xl text-base transition-all shadow-lg shadow-blue-600/25 active:scale-[0.98]"
               >
-                <path d="M0 80 H600 M0 170 H600 M0 260 H600" stroke="#334155" strokeWidth="2" />
-                <path d="M90 0 V340 M230 0 V340 M390 0 V340 M510 0 V340" stroke="#334155" strokeWidth="2" />
-                <path d="M40 310 L200 180 L380 150 L540 50" stroke="#1E293B" strokeWidth="10" fill="none" />
-                {/* Rota ativa do frete */}
-                <path
-                  d="M120 250 C200 240, 260 140, 470 95"
-                  stroke="#3B82F6"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  strokeDasharray="10 8"
-                  fill="none"
-                />
-              </svg>
+                {isLoggedIn ? 'Publicar frete agora' : 'Quero enviar algo'}
+                <ArrowRight size={18} />
+              </button>
 
-              {/* Ponto A: Origem */}
-              <div className="absolute left-6 sm:left-14 bottom-12 sm:bottom-16 bg-slate-950/90 border border-slate-700 px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-lg">
-                <MapPin size={15} className="text-[#3B82F6]" />
-                <div className="text-xs">
-                  <div className="font-bold text-white">Coleta • Cambuí</div>
-                  <div className="text-[11px] text-slate-400">Foto tirada às 14:02</div>
-                </div>
-              </div>
-
-              {/* Veículo na rota */}
-              <div className="relative z-10 bg-[#1877F2] text-white p-3 rounded-full shadow-lg shadow-blue-500/40 ring-4 ring-blue-500/20">
-                <Navigation size={20} className="rotate-45" />
-              </div>
-
-              {/* Ponto B: Destino */}
-              <div className="absolute right-6 sm:right-12 top-10 sm:top-14 bg-slate-950/90 border border-slate-700 px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-lg">
-                <Lock size={15} className="text-emerald-400" />
-                <div className="text-xs">
-                  <div className="font-bold text-white">Entrega • Barão Geraldo</div>
-                  <div className="text-[11px] text-emerald-400">Libera Pix no PIN</div>
-                </div>
-              </div>
-
-              {/* Selo de carga dupla no mapa */}
-              <div className="absolute left-6 top-6 bg-orange-500/15 border border-orange-500/40 text-orange-300 px-3 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5">
-                <Repeat size={13} />
-                Carga dupla disponível na volta (+R$ 85)
-              </div>
+              <button
+                onClick={() => navigate(isLoggedIn ? '/buscar' : '/cadastro')}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-slate-950 hover:bg-slate-800 text-white font-bold px-7 py-4 rounded-2xl text-base transition-all active:scale-[0.98]"
+              >
+                <Truck size={18} className="text-[#F97316]" />
+                {isLoggedIn ? 'Dar lances no mural' : 'Quero dirigir no Trazz'}
+              </button>
             </div>
 
-            {/* Painel lateral de lances em tempo real */}
-            <div className="lg:col-span-5 p-5 sm:p-6 bg-[#0B1220] border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Lances recebidos agora
-                  </span>
-                  <span className="text-[11px] font-bold text-emerald-400">
-                    Você escolhe quem leva
-                  </span>
-                </div>
-
-                <div className="space-y-2.5">
-                  {heroBids.map((b, idx) => {
-                    const active = selectedBid === idx;
-                    return (
-                      <button
-                        key={b.name}
-                        type="button"
-                        onClick={() => setSelectedBid(idx)}
-                        className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between ${
-                          active
-                            ? 'bg-blue-600/20 border-[#3B82F6]'
-                            : 'bg-slate-900/80 border-slate-800 hover:border-slate-600'
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-sm text-white">{b.name}</span>
-                            <span className="inline-flex items-center gap-0.5 text-xs text-amber-400 font-bold">
-                              <Star size={11} className="fill-amber-400" />
-                              {b.stars}
-                            </span>
-                          </div>
-                          <div className="text-xs text-slate-400 mt-0.5">
-                            {b.car} • a {b.dist} de você
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div
-                            className="text-lg font-bold text-emerald-400"
-                            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                          >
-                            {b.price}
-                          </div>
-                          <div className="text-[11px] text-slate-300">
-                            {active ? 'Escolhido ✓' : 'Selecionar'}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                <span>
-                  Escolhido: <strong className="text-white">{heroBids[selectedBid].name}</strong>
-                </span>
-                <Link to="/cadastro" className="text-[#3B82F6] hover:text-blue-400 font-bold">
-                  Publicar o meu →
-                </Link>
-              </div>
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs sm:text-sm font-semibold text-slate-500">
+              <span className="flex items-center gap-1.5">
+                <Check size={16} className="text-emerald-600" /> Funciona 24h (inclusive madrugada)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Check size={16} className="text-emerald-600" /> De 1 caixa até mudança completa
+              </span>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* === 2. SEQUÊNCIA VISUAL: COMO O PULO DO GATO ACONTECE === */}
-      <section className="bg-slate-50 border-y border-slate-200 py-16 sm:py-24 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-14">
-            <h2
-              className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-slate-950 leading-tight"
-              style={{ fontFamily: "'Space Grotesk', 'Inter', sans-serif" }}
-            >
-              Três momentos que eliminam toda a dor de cabeça do frete.
-            </h2>
-          </div>
-
-          <div className="space-y-12 sm:space-y-16">
-            {/* Etapa 1 */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-center">
-              <div className="md:col-span-6">
-                <span
-                  className="text-xs font-bold text-[#1877F2] uppercase tracking-widest"
-                  style={{ fontFamily: "'JetBrains Mono', monospace" }}
-                >
-                  01 • Preenchimento por Foto ou Vídeo
-                </span>
-                <h3
-                  className="text-2xl sm:text-3xl font-bold text-slate-950 mt-2 mb-3"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  Mostre a sala inteira em 20 segundos. A IA faz a lista por você.
-                </h3>
-                <p className="text-slate-600 leading-relaxed">
-                  Ninguém merece ficar medindo sofá com trena ou tentando adivinhar quantos quilos pesa uma geladeira.
-                  Tire foto ou grave um vídeo andando pelo cômodo: o Trazz lista os itens, recomenda o veículo e os
-                  ajudantes — e deixa você editar qualquer detalhe se quiser.
-                </p>
-              </div>
-              <div className="md:col-span-6 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-                  <div className="w-10 h-10 rounded-xl bg-orange-50 text-[#F97316] flex items-center justify-center">
-                    <Camera size={20} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-950">Vídeo da sala analisado</div>
-                    <div className="text-xs text-slate-500">Todos os campos continuam editáveis</div>
-                  </div>
-                </div>
-                <div className="pt-4 space-y-2 text-sm">
-                  <div className="flex justify-between py-1.5 border-b border-slate-100">
-                    <span className="text-slate-600">Itens detectados</span>
-                    <span className="font-bold text-slate-950">Sofá 3 lug. + Geladeira + 8 caixas</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-slate-100">
-                    <span className="text-slate-600">Veículo &amp; equipe</span>
-                    <span className="font-bold text-slate-950">Van Utilitária + 2 ajudantes</span>
-                  </div>
-                  <div className="flex justify-between py-1.5">
-                    <span className="text-slate-600">Dica automática</span>
-                    <span className="font-semibold text-[#1877F2]">Proteger cantos com cobertor</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Etapa 2 */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-center">
-              <div className="md:col-span-6 md:order-2">
-                <span
-                  className="text-xs font-bold text-[#F97316] uppercase tracking-widest"
-                  style={{ fontFamily: "'JetBrains Mono', monospace" }}
-                >
-                  02 • Leilão Inteligente + Preço Base 24h
-                </span>
-                <h3
-                  className="text-2xl sm:text-3xl font-bold text-slate-950 mt-2 mb-3"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  Preço Base justo como norte. Lances reais descendo o valor.
-                </h3>
-                <p className="text-slate-600 leading-relaxed">
-                  O sistema calcula o Preço Base considerando peso, distância, escada, madrugada e oferta do momento.
-                  Motoristas sempre conectados no mural dão seus lances de quanto querem receber — sem botão
-                  &ldquo;estou ocupado&rdquo; — e você escolhe quem tem melhor preço e avaliação.
-                </p>
-              </div>
-              <div className="md:col-span-6 md:order-1 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-bold uppercase text-slate-400">Competição justa</span>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">
-                    Funciona às 03:00 da manhã
-                  </span>
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-sm bg-slate-50 px-4 py-3 rounded-xl">
-                    <span className="text-slate-500">Preço Base calculado</span>
-                    <span className="font-bold text-slate-700 line-through">R$ 145,00</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm bg-emerald-50 border border-emerald-200 px-4 py-3 rounded-xl">
-                    <span className="font-bold text-emerald-900">Lance vencedor (Marcos • 4.9★)</span>
-                    <span className="font-bold text-emerald-700 text-lg">R$ 119,00</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Etapa 3 */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-center">
-              <div className="md:col-span-6">
-                <span
-                  className="text-xs font-bold text-emerald-600 uppercase tracking-widest"
-                  style={{ fontFamily: "'JetBrains Mono', monospace" }}
-                >
-                  03 • Custódia + Tríplice Prova
-                </span>
-                <h3
-                  className="text-2xl sm:text-3xl font-bold text-slate-950 mt-2 mb-3"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  O dinheiro só muda de mão quando a carga chega inteira.
-                </h3>
-                <p className="text-slate-600 leading-relaxed">
-                  Nada de Pix adiantado na conta pessoal de estranho, nem motorista trabalhando com medo de calote. O
-                  valor fica em custódia no Trazz, o motorista fotografa na coleta e na entrega, e o cliente digita o
-                  PIN de 4 dígitos para liberar o saldo na hora.
-                </p>
-              </div>
-              <div className="md:col-span-6 bg-slate-950 text-white rounded-2xl p-6 shadow-sm">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
-                  Confirmação de entrega
-                </div>
-                <div className="flex items-center justify-center gap-3 my-4">
-                  {['4', '8', '2', '9'].map((digit, i) => (
-                    <div
-                      key={i}
-                      className="w-12 h-14 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-2xl font-bold text-emerald-400"
-                      style={{ fontFamily: "'JetBrains Mono', monospace" }}
-                    >
-                      {digit}
-                    </div>
-                  ))}
-                </div>
-                <div className="flex items-center justify-center gap-2 text-xs text-slate-300 mt-4">
-                  <ShieldCheck size={15} className="text-emerald-400" />
-                  <span>Fotos antes/depois + GPS + PIN → Pix liberado em segundos</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* === 3. SPLIT 50/50 PONTA A PONTA: CLIENTE vs MOTORISTA === */}
-      <section className="grid grid-cols-1 lg:grid-cols-2">
-        {/* Lado Azul: Cliente */}
-        <div className="bg-[#1877F2] text-white px-6 sm:px-12 lg:px-16 py-16 sm:py-24 flex flex-col justify-between">
-          <div className="max-w-lg lg:ml-auto w-full">
-            <span
-              className="text-xs font-bold uppercase tracking-[0.2em] text-blue-100"
-              style={{ fontFamily: "'JetBrains Mono', monospace" }}
-            >
-              Para quem precisa enviar
-            </span>
-            <h2
-              className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] mt-3 mb-6 leading-tight"
-              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-            >
-              De uma caixa urgente até a mudança inteira.
-            </h2>
-
-            <ul className="space-y-4 text-blue-50 text-sm sm:text-base mb-10">
-              <li className="flex items-start gap-3">
-                <Check size={18} className="shrink-0 mt-1 text-white" />
-                <span>
-                  <strong>Agora ou Agendado:</strong> chame na hora (24h) ou reserve data com apenas 20% de sinal.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check size={18} className="shrink-0 mt-1 text-white" />
-                <span>
-                  <strong>Tudo incluso no combinado:</strong> ajudantes, escada e desmontagem já entram no cálculo.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check size={18} className="shrink-0 mt-1 text-white" />
-                <span>
-                  <strong>Motorista verificado:</strong> veja foto, placa, estrelas e histórico antes de aceitar o lance.
-                </span>
-              </li>
-            </ul>
-
-            <button
-              onClick={() => navigate(isLoggedIn ? '/publicar' : '/cadastro')}
-              className="inline-flex items-center gap-2.5 bg-white text-[#1877F2] hover:bg-blue-50 font-bold px-7 py-4 rounded-full text-sm sm:text-base transition-colors"
-            >
-              Publicar meu frete
-              <ArrowRight size={18} />
-            </button>
-          </div>
-        </div>
-
-        {/* Lado Preto: Motorista */}
-        <div className="bg-[#070B14] text-white px-6 sm:px-12 lg:px-16 py-16 sm:py-24 flex flex-col justify-between">
-          <div className="max-w-lg lg:mr-auto w-full">
-            <span
-              className="text-xs font-bold uppercase tracking-[0.2em] text-[#F97316]"
-              style={{ fontFamily: "'JetBrains Mono', monospace" }}
-            >
-              Para quem dirige e quer lucrar
-            </span>
-            <h2
-              className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] mt-3 mb-6 leading-tight"
-              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-            >
-              Pare de perder viagem voltando de caçamba vazia.
-            </h2>
-
-            <ul className="space-y-4 text-slate-300 text-sm sm:text-base mb-10">
-              <li className="flex items-start gap-3">
-                <Check size={18} className="shrink-0 mt-1 text-[#F97316]" />
-                <span>
-                  <strong>Só o que cabe no seu carro:</strong> dimensão, peso e andar aparecem antes de dar o lance.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check size={18} className="shrink-0 mt-1 text-[#F97316]" />
-                <span>
-                  <strong>Carga Dupla na rota:</strong> o app sugere frete de volta compatível para dobrar o ganho do dia.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check size={18} className="shrink-0 mt-1 text-[#F97316]" />
-                <span>
-                  <strong>Dinheiro na carteira em segundos:</strong> confirmou o PIN de entrega, sacou via Pix.
-                </span>
-              </li>
-            </ul>
-
-            <button
-              onClick={() => navigate(isLoggedIn ? '/buscar' : '/cadastro')}
-              className="inline-flex items-center gap-2.5 bg-[#F97316] hover:bg-orange-500 text-white font-bold px-7 py-4 rounded-full text-sm sm:text-base transition-colors"
-            >
-              Ver fretes disponíveis
-              <ArrowRight size={18} />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* === 4. SIMULADOR INTERATIVO DE PREÇO BASE + CARGA DUPLA === */}
-      <section className="py-16 sm:py-24 px-4 sm:px-6 max-w-5xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <span
-            className="text-xs font-bold uppercase tracking-[0.2em] text-[#1877F2]"
-            style={{ fontFamily: "'JetBrains Mono', monospace" }}
-          >
-            Simule na prática
-          </span>
-          <h2
-            className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-slate-950 mt-2"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-          >
-            Veja como o Preço Base e o Leilão funcionam juntos
-          </h2>
-        </div>
-
-        <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 sm:p-10">
-          {/* Controles */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-8 border-b border-slate-200">
-            <div className="flex flex-wrap gap-2 justify-center">
-              {CALC_OPTIONS.map((opt) => (
+          {/* Lado Direito: SMARTPHONE 3D INTERATIVO */}
+          <div className="lg:col-span-6 flex flex-col items-center">
+            {/* Controles da demonstração */}
+            <div className="flex flex-wrap justify-center gap-1.5 mb-6 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+              {PHONE_STEPS.map((s) => (
                 <button
-                  key={opt.id}
+                  key={s.id}
                   type="button"
-                  onClick={() => setCalcId(opt.id)}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
-                    calcId === opt.id
-                      ? 'bg-slate-950 text-white'
-                      : 'bg-white border border-slate-300 text-slate-700 hover:border-slate-500'
+                  onClick={() => handleSelectStep(s.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    phoneStep === s.id
+                      ? 'bg-[#1877F2] text-white shadow-sm'
+                      : 'text-slate-600 hover:bg-slate-100'
                   }`}
                 >
-                  {opt.label}
+                  {s.label}
                 </button>
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setIsNight(!isNight)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition-colors ${
-                isNight
-                  ? 'bg-slate-950 text-amber-300 border-slate-950'
-                  : 'bg-white text-slate-700 border-slate-300'
-              }`}
-            >
-              {isNight ? <Moon size={15} /> : <Clock size={15} />}
-              {isNight ? 'Madrugada 24h (+15%)' : 'Horário Comercial'}
-            </button>
-          </div>
+            {/* Molde do Celular em 3D */}
+            <div className="relative py-2">
+              {/* Sombra projetada realista no chão */}
+              <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[260px] h-10 bg-slate-900/25 blur-2xl rounded-full pointer-events-none" />
 
-          {/* Resultado */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 text-center sm:text-left">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Veículo indicado
-              </div>
-              <div className="text-lg font-bold text-slate-950">{calc.vehicle}</div>
-              <div className="text-xs text-slate-500 mt-1">Match médio: {calc.timeToMatch}</div>
-            </div>
+              <div className="phone-3d relative w-[300px] sm:w-[320px] h-[610px] rounded-[46px] bg-gradient-to-b from-slate-800 via-slate-950 to-slate-900 p-[11px] shadow-[24px_30px_60px_rgba(15,23,42,0.35),-2px_-2px_10px_rgba(255,255,255,0.8)] border border-slate-700/80">
+                {/* Botões laterais físicos */}
+                <div className="absolute -left-[3px] top-28 w-[3px] h-10 bg-slate-700 rounded-l" />
+                <div className="absolute -left-[3px] top-42 w-[3px] h-12 bg-slate-700 rounded-l" />
+                <div className="absolute -right-[3px] top-36 w-[3px] h-16 bg-slate-700 rounded-r" />
 
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Preço Base → Lance médio
-              </div>
-              <div className="flex items-baseline justify-center sm:justify-start gap-2.5">
-                <span className="text-base text-slate-400 line-through">R$ {baseValue}</span>
-                <span
-                  className="text-3xl font-bold text-emerald-600"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  R$ {bidValue}
-                </span>
-              </div>
-              <div className="text-xs text-slate-500 mt-1">Cliente economiza com o leilão</div>
-            </div>
+                {/* Tela interna do app */}
+                <div className="relative w-full h-full bg-white rounded-[36px] overflow-hidden flex flex-col">
+                  {/* Dynamic Island + Barra de status */}
+                  <div className="pt-3 pb-2 px-5 flex items-center justify-between bg-slate-950 text-white">
+                    <span className="text-[11px] font-bold">21:40</span>
+                    <div className="w-24 h-5 bg-black rounded-full border border-slate-800 flex items-center justify-end px-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                    </div>
+                    <span className="text-[10px] font-bold text-slate-300">5G</span>
+                  </div>
 
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Bônus Carga Dupla (motorista)
+                  {/* Cabeçalho do App Trazz dentro da tela */}
+                  <div className="px-4 py-3 bg-slate-950 text-white flex items-center justify-between border-b border-slate-800">
+                    <span className="font-extrabold italic tracking-tight text-lg">
+                      Tra<span className="text-[#3B82F6]">zz</span>
+                    </span>
+                    <span className="text-[10px] font-bold bg-blue-600/20 text-blue-300 px-2.5 py-1 rounded-full">
+                      {phoneStep === 0 && 'IA por Foto'}
+                      {phoneStep === 1 && 'Leilão ao vivo'}
+                      {phoneStep === 2 && 'Motorista a caminho'}
+                      {phoneStep === 3 && 'Entrega confirmada'}
+                    </span>
+                  </div>
+
+                  {/* Conteúdo animado por etapa */}
+                  <div className="flex-1 p-4 bg-slate-50 flex flex-col justify-between overflow-hidden">
+                    {phoneStep === 0 && (
+                      <div className="space-y-3 animate-[fadeIn_0.35s_ease-out]">
+                        <div className="relative h-40 rounded-2xl bg-slate-900 overflow-hidden flex flex-col items-center justify-center text-white p-4">
+                          {/* Mira de câmera da IA */}
+                          <div className="absolute inset-3 border-2 border-dashed border-blue-400/70 rounded-xl pointer-events-none" />
+                          <Camera size={28} className="text-[#F97316] mb-2 animate-bounce" />
+                          <span className="text-xs font-bold">Geladeira Duplex 420L</span>
+                          <span className="text-[10px] text-emerald-400 mt-1 font-semibold">
+                            ✓ Peso (~72kg) e medidas detectadas
+                          </span>
+                        </div>
+
+                        <div className="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2 shadow-sm">
+                          <div className="flex justify-between text-xs">
+                            <span className="text-slate-500">Veículo ideal</span>
+                            <span className="font-bold text-slate-900">Fiorino ou Pickup</span>
+                          </div>
+                          <div className="flex justify-between text-xs">
+                            <span className="text-slate-500">Trajeto</span>
+                            <span className="font-bold text-slate-900">11 km • Cambuí → Barão</span>
+                          </div>
+                          <div className="pt-2 border-t border-slate-100 flex justify-between items-center">
+                            <span className="text-xs font-semibold text-slate-500">Preço Base</span>
+                            <span className="text-lg font-extrabold text-[#1877F2]">R$ 145,00</span>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleSelectStep(1)}
+                          className="w-full bg-[#1877F2] text-white font-bold text-xs py-3 rounded-xl shadow-md"
+                        >
+                          Receber lances agora →
+                        </button>
+                      </div>
+                    )}
+
+                    {phoneStep === 1 && (
+                      <div className="space-y-2.5 animate-[fadeIn_0.35s_ease-out]">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-700">3 lances recebidos</span>
+                          <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                            Base: R$ 145
+                          </span>
+                        </div>
+
+                        {[
+                          { name: 'Marcos V.', car: 'Fiorino Furgão', stars: '4.9', price: 'R$ 119', best: true },
+                          { name: 'Rafael S.', car: 'Saveiro', stars: '4.8', price: 'R$ 128', best: false },
+                          { name: 'Thiago N.', car: 'Kangoo', stars: '5.0', price: 'R$ 136', best: false },
+                        ].map((bid) => (
+                          <div
+                            key={bid.name}
+                            className={`p-3 rounded-2xl border flex items-center justify-between ${
+                              bid.best
+                                ? 'bg-blue-50/70 border-[#1877F2] shadow-sm'
+                                : 'bg-white border-slate-200'
+                            }`}
+                          >
+                            <div>
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-xs font-extrabold text-slate-900">{bid.name}</span>
+                                <span className="text-[10px] font-bold text-amber-500 flex items-center gap-0.5">
+                                  <Star size={10} className="fill-amber-400" />
+                                  {bid.stars}
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-slate-500">{bid.car} • a 900m</div>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-sm font-extrabold text-emerald-600">{bid.price}</div>
+                              {bid.best && (
+                                <span className="text-[9px] font-bold text-[#1877F2]">Melhor lance</span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+
+                        <button
+                          type="button"
+                          onClick={() => handleSelectStep(2)}
+                          className="w-full bg-slate-950 text-white font-bold text-xs py-3 rounded-xl mt-1"
+                        >
+                          Escolher Marcos (R$ 119) →
+                        </button>
+                      </div>
+                    )}
+
+                    {phoneStep === 2 && (
+                      <div className="space-y-3 animate-[fadeIn_0.35s_ease-out]">
+                        <div className="bg-slate-900 text-white rounded-2xl p-4 relative overflow-hidden">
+                          <div className="flex items-center justify-between text-[11px] text-slate-300 mb-3">
+                            <span className="flex items-center gap-1">
+                              <MapPin size={12} className="text-[#3B82F6]" /> Em trânsito
+                            </span>
+                            <span className="text-emerald-400 font-bold">Chega em 6 min</span>
+                          </div>
+
+                          {/* Estrada animada dentro do celular */}
+                          <div className="relative h-14 bg-slate-800 rounded-xl flex items-center px-3 overflow-hidden">
+                            <div className="w-full h-1 bg-slate-700 rounded-full relative">
+                              <div className="h-1 bg-[#3B82F6] rounded-full w-3/4" />
+                            </div>
+                            <div className="absolute left-3 right-3 flex items-center">
+                              <div className="trazz-van-track bg-[#F97316] text-white p-1.5 rounded-lg shadow">
+                                <Truck size={16} />
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="mt-3 flex items-center justify-between text-[11px]">
+                            <span className="text-slate-400">Foto coleta: OK ✓</span>
+                            <span className="text-blue-300 font-bold">Pix protegido em custódia</span>
+                          </div>
+                        </div>
+
+                        <div className="bg-white border border-slate-200 rounded-2xl p-4 text-center">
+                          <div className="text-[10px] font-bold uppercase text-slate-400 mb-1">
+                            Código PIN para liberar entrega
+                          </div>
+                          <div className="text-2xl font-extrabold tracking-[0.3em] text-slate-950">4829</div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleSelectStep(3)}
+                          className="w-full bg-emerald-600 text-white font-bold text-xs py-3 rounded-xl"
+                        >
+                          Confirmar entrega com PIN →
+                        </button>
+                      </div>
+                    )}
+
+                    {phoneStep === 3 && (
+                      <div className="space-y-3 animate-[fadeIn_0.35s_ease-out]">
+                        <div className="bg-emerald-600 text-white rounded-2xl p-4 text-center">
+                          <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <Check size={22} />
+                          </div>
+                          <div className="text-sm font-extrabold">Entrega 100% concluída!</div>
+                          <div className="text-[11px] text-emerald-100 mt-0.5">
+                            Fotos registradas e PIN confirmado
+                          </div>
+                        </div>
+
+                        <div className="bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-full bg-blue-100 text-[#1877F2] font-extrabold text-xs flex items-center justify-center shrink-0">
+                            CL
+                          </div>
+                          <div className="text-[11px]">
+                            <div className="font-bold text-slate-900">Cliente satisfeito ★ 5.0</div>
+                            <div className="text-slate-500">&ldquo;Chegou inteiro e paguei menos!&rdquo;</div>
+                          </div>
+                        </div>
+
+                        <div className="bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-full bg-orange-100 text-[#F97316] font-extrabold text-xs flex items-center justify-center shrink-0">
+                            MV
+                          </div>
+                          <div className="text-[11px]">
+                            <div className="font-bold text-slate-900">Motorista recebeu na hora</div>
+                            <div className="text-emerald-600 font-bold">+R$ 119,00 + carga de volta!</div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Rodapé interno do app */}
+                    <div className="pt-2 flex items-center justify-center gap-1.5">
+                      {PHONE_STEPS.map((s) => (
+                        <span
+                          key={s.id}
+                          className={`h-1.5 rounded-full transition-all ${
+                            phoneStep === s.id ? 'w-5 bg-[#1877F2]' : 'w-1.5 bg-slate-300'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div
-                className="text-3xl font-bold text-[#F97316]"
-                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-              >
-                +R$ {calc.dualBonus}
-              </div>
-              <div className="text-xs text-slate-500 mt-1">Com carga compatível na volta</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* === 5. RODAPÉ SIMPLES E REAL === */}
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div>
-            <span className="font-bold text-slate-950">TRAZZ</span> — Plataforma tecnológica de intermediação de fretes e entregas 24h.
+      {/* === 2. ANIMAÇÃO DA ENTREGA: CLIENTE & MOTORISTA SATISFEITOS === */}
+      <section className="bg-white border-y border-slate-200 py-14 sm:py-20 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950">
+              Bom para quem envia. Melhor ainda para quem dirige.
+            </h2>
+            <p className="text-slate-600 text-sm sm:text-base mt-2">
+              O cliente acompanha tranquilo e paga um preço justo. O motorista não roda vazio e recebe na hora.
+            </p>
           </div>
-          <div className="flex flex-wrap gap-5 font-semibold">
-            <Link to="/buscar" className="hover:text-slate-950">Mural de Fretes</Link>
-            <Link to="/termos" className="hover:text-slate-950">Termos</Link>
-            <Link to="/privacidade" className="hover:text-slate-950">Privacidade</Link>
-            <Link to="/reembolso" className="hover:text-slate-950">Reembolso</Link>
-            <Link to="/bazar" className="hover:text-slate-950">Bazar</Link>
+
+          <div className="bg-slate-950 rounded-3xl p-6 sm:p-10 text-white grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            {/* Cliente Satisfeito (Ilustração SVG autoral) */}
+            <div className="md:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center gap-4">
+              <svg viewBox="0 0 64 64" className="w-16 h-16 shrink-0">
+                <circle cx="32" cy="32" r="30" fill="#1E3A8A" />
+                <circle cx="32" cy="25" r="10" fill="#FDE68A" />
+                <path d="M16 54c2-10 10-14 16-14s14 4 16 14" fill="#3B82F6" />
+                <path d="M27 26c2 3 8 3 10 0" stroke="#0F172A" strokeWidth="2" strokeLinecap="round" fill="none" />
+                <circle cx="28" cy="22" r="1.5" fill="#0F172A" />
+                <circle cx="36" cy="22" r="1.5" fill="#0F172A" />
+                <circle cx="50" cy="14" r="9" fill="#10B981" />
+                <path d="M46 14l3 3 5-5" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              </svg>
+              <div>
+                <div className="text-xs font-bold text-blue-400 uppercase">Cliente</div>
+                <div className="text-base font-extrabold mt-0.5">&ldquo;Chegou perfeito!&rdquo;</div>
+                <p className="text-xs text-slate-400 mt-1">
+                  Escolheu o menor lance, acompanhou no mapa e só liberou o Pix com o PIN.
+                </p>
+              </div>
+            </div>
+
+            {/* Estrada animada ida e volta (Carga Dupla) */}
+            <div className="md:col-span-4 flex flex-col items-center justify-center py-2">
+              <div className="w-full relative h-16 bg-slate-900 border border-slate-800 rounded-2xl px-4 flex items-center overflow-hidden">
+                <div className="w-full border-t-2 border-dashed border-slate-700" />
+                <div className="absolute left-3 right-3 flex items-center">
+                  <div className="trazz-van-track bg-[#1877F2] text-white px-2.5 py-2 rounded-xl shadow-lg shadow-blue-600/30 flex items-center gap-1">
+                    <Truck size={18} />
+                  </div>
+                </div>
+              </div>
+              <div className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-[#F97316]">
+                <Repeat size={14} />
+                Ida com sua carga • Volta com Carga Dupla
+              </div>
+            </div>
+
+            {/* Motorista Satisfeito (Ilustração SVG autoral) */}
+            <div className="md:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center gap-4">
+              <svg viewBox="0 0 64 64" className="w-16 h-16 shrink-0">
+                <circle cx="32" cy="32" r="30" fill="#7C2D12" />
+                <circle cx="32" cy="26" r="10" fill="#FDBA74" />
+                <path d="M21 21c2-7 20-7 22 0" fill="#F97316" />
+                <path d="M16 54c2-10 10-14 16-14s14 4 16 14" fill="#EA580C" />
+                <path d="M27 27c2 3 8 3 10 0" stroke="#0F172A" strokeWidth="2" strokeLinecap="round" fill="none" />
+                <circle cx="28" cy="23" r="1.5" fill="#0F172A" />
+                <circle cx="36" cy="23" r="1.5" fill="#0F172A" />
+                <circle cx="50" cy="14" r="9" fill="#10B981" />
+                <text x="50" y="18" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold">$</text>
+              </svg>
+              <div>
+                <div className="text-xs font-bold text-[#F97316] uppercase">Motorista</div>
+                <div className="text-base font-extrabold mt-0.5">&ldquo;Pix caiu na hora!&rdquo;</div>
+                <p className="text-xs text-slate-400 mt-1">
+                  Só pegou o que coube no carro, não voltou vazio e sacou na hora.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* === 3. OS DIFERENCIAIS QUE NINGUÉM TEM (LIMPO E DIRETO) === */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-white border border-slate-200 rounded-3xl p-7">
+            <div className="w-11 h-11 rounded-2xl bg-blue-50 text-[#1877F2] flex items-center justify-center mb-5">
+              <Gavel size={22} />
+            </div>
+            <h3 className="text-xl font-extrabold text-slate-950 mb-2">
+              Leilão Inteligente + Preço Base
+            </h3>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              O sistema calcula o preço base pela carga, distância e demanda do horário. Os motoristas dão lances e
+              você escolhe pelo valor, estrelas e veículo.
+            </p>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-3xl p-7">
+            <div className="w-11 h-11 rounded-2xl bg-orange-50 text-[#F97316] flex items-center justify-center mb-5">
+              <Moon size={22} />
+            </div>
+            <h3 className="text-xl font-extrabold text-slate-950 mb-2">
+              Agora (24h) ou Mudança Agendada
+            </h3>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Chame às 3h da manhã ou agende a mudança completa de sábado com 20% de sinal, ajudantes inclusos e opção
+              de desmontagem.
+            </p>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-3xl p-7">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-5">
+              <ShieldCheck size={22} />
+            </div>
+            <h3 className="text-xl font-extrabold text-slate-950 mb-2">
+              Tríplice Prova e Custódia
+            </h3>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Fotos obrigatórias na coleta e na entrega, rastreio em tempo real e Pix em custódia que só é liberado com
+              o PIN de 4 dígitos.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* === 4. CHAMADA FINAL + RODAPÉ === */}
+      <footer className="bg-white border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <h3 className="text-2xl font-extrabold text-slate-950">
+              Pronto para testar o Trazz?
+            </h3>
+            <p className="text-sm text-slate-600 mt-1">
+              Crie sua conta grátis ou veja os fretes disponíveis no mural agora mesmo.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={() => navigate(isLoggedIn ? '/publicar' : '/cadastro')}
+              className="bg-[#1877F2] hover:bg-blue-600 text-white font-bold px-6 py-3.5 rounded-2xl text-sm transition-colors"
+            >
+              {isLoggedIn ? 'Publicar frete' : 'Criar conta grátis'}
+            </button>
+            <Link
+              to="/buscar"
+              className="bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold px-6 py-3.5 rounded-2xl text-sm transition-colors"
+            >
+              Ver mural de fretes
+            </Link>
+          </div>
+        </div>
+
+        <div className="border-t border-slate-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div>
+              <strong className="text-slate-900">TRAZZ</strong> — Plataforma tecnológica de intermediação de fretes e entregas 24h.
+            </div>
+            <div className="flex flex-wrap gap-5 font-semibold">
+              <Link to="/termos" className="hover:text-slate-900">Termos</Link>
+              <Link to="/privacidade" className="hover:text-slate-900">Privacidade</Link>
+              <Link to="/reembolso" className="hover:text-slate-900">Reembolso</Link>
+              <Link to="/bazar" className="hover:text-slate-900">Bazar</Link>
+            </div>
           </div>
         </div>
       </footer>

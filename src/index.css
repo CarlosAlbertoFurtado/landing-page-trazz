@@ -69,3 +69,35 @@ body {
 ::-webkit-scrollbar-thumb {
   @apply bg-slate-400 rounded-full hover:bg-slate-500 transition-colors;
 }
+
+@keyframes trazzDrive {
+  0% { transform: translateX(0%); }
+  45% { transform: translateX(calc(100% - 44px)); }
+  55% { transform: translateX(calc(100% - 44px)) scaleX(-1); }
+  95% { transform: translateX(0%) scaleX(-1); }
+  100% { transform: translateX(0%) scaleX(1); }
+}
+
+@keyframes trazzFloat3D {
+  0%, 100% {
+    transform: perspective(1200px) rotateY(-14deg) rotateX(6deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(1200px) rotateY(-10deg) rotateX(4deg) translateY(-8px);
+  }
+}
+
+.phone-3d {
+  transform: perspective(1200px) rotateY(-14deg) rotateX(6deg);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: trazzFloat3D 6s ease-in-out infinite;
+}
+
+.phone-3d:hover {
+  animation-play-state: paused;
+  transform: perspective(1200px) rotateY(-4deg) rotateX(2deg) scale(1.02);
+}
+
+.trazz-van-track {
+  animation: trazzDrive 7s ease-in-out infinite;
+}
